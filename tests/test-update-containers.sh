@@ -30,6 +30,7 @@ export PULL_MAX_ATTEMPTS=4
 export PULL_RETRY_DELAYS='0 0 0'
 export PULL_PARALLEL_LIMIT=4
 export UPDATE_LOCK_FILE="$tmp/update.lock"
+export MINECRAFT_SCHEDULE_COMMAND="$repo_dir/tests/fixtures/update-bin/minecraft-schedule"
 PATH="$repo_dir/tests/fixtures/update-bin:$PATH" "$script" >"$tmp/output" 2>&1
 [[ "$(<"$tmp/pull-count")" == 4 ]] || { echo 'FAIL: updater did not make four bounded attempts'; failures=$((failures + 1)); }
 [[ "$(sort -u "$tmp/parallel-limits")" == 4 ]] || { echo 'FAIL: pull concurrency was not passed to Compose'; failures=$((failures + 1)); }
@@ -54,6 +55,32 @@ if [[ "$(wc -l <"$replacement_state/compose-up-calls")" -eq 2 ]] &&
   echo 'PASS: replaced Gluetun recreates qBittorrent'
 else
   echo 'FAIL: replaced Gluetun did not recreate qBittorrent'
+  failures=$((failures + 1))
+fi
+
+unhealthy_state="$tmp/unhealthy"
+mkdir -p "$unhealthy_state"
+export MOCK_STATE_DIR="$unhealthy_state"
+export MOCK_FAIL_STACK_UP=1
+export UPDATE_LOCK_FILE="$unhealthy_state/update.lock"
+unhealthy_status=0
+PATH="$repo_dir/tests/fixtures/update-bin:$PATH" "$script" >"$unhealthy_state/output" 2>&1 || unhealthy_status=$?
+if [[ -s "$unhealthy_state/minecraft-schedule-calls" ]]; then
+  echo 'PASS: failed stack start still reapplies the Minecraft schedule'
+else
+  echo 'FAIL: failed stack start skipped the Minecraft schedule'
+  failures=$((failures + 1))
+fi
+if tail -n 1 "$unhealthy_state/compose-up-calls" | grep -q -- '--force-recreate qbittorrent'; then
+  echo 'PASS: failed stack start still recreates qBittorrent'
+else
+  echo 'FAIL: failed stack start skipped recreating qBittorrent'
+  failures=$((failures + 1))
+fi
+if ((unhealthy_status != 0)); then
+  echo 'PASS: failed stack start is still reported as a failure'
+else
+  echo 'FAIL: failed stack start was reported as success'
   failures=$((failures + 1))
 fi
 

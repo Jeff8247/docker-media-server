@@ -33,6 +33,9 @@ case "${1:-}" in
         ;;
       up)
         printf '%s\n' "$*" >>"$MOCK_STATE_DIR/compose-up-calls"
+        if [[ "${MOCK_FAIL_STACK_UP:-0}" == 1 && "$*" == *'--wait'* ]]; then
+          exit 1
+        fi
         exit 0
         ;;
       ps) exit 0;;

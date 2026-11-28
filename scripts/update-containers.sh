@@ -6,6 +6,7 @@ readonly pull_parallel_limit="${PULL_PARALLEL_LIMIT:-4}"
 readonly pull_max_attempts="${PULL_MAX_ATTEMPTS:-4}"
 readonly pull_retry_delays="${PULL_RETRY_DELAYS:-30 90 180}"
 readonly update_lock_file="${UPDATE_LOCK_FILE:-/run/lock/mediaserver-update.lock}"
+readonly minecraft_schedule="${MINECRAFT_SCHEDULE_COMMAND:-/usr/local/sbin/mediaserver-minecraft-schedule}"
 cd "$project_dir"
 
 pull_images() {
@@ -49,19 +50,24 @@ flock -n 9 || {
 before_gluetun_container="$(docker inspect --format '{{.Id}}' gluetun 2>/dev/null || true)"
 
 pull_images
-docker compose up -d --remove-orphans --wait --wait-timeout 300
+
+# An unhealthy container must not skip the follow-up steps below. Remember any
+# failure and report it once they have run.
+update_status=0
+docker compose up -d --remove-orphans --wait --wait-timeout 300 || update_status=$?
 
 after_gluetun_container="$(docker inspect --format '{{.Id}}' gluetun 2>/dev/null || true)"
 if [[ -n "$before_gluetun_container" && "$before_gluetun_container" != "$after_gluetun_container" ]]; then
   # network_mode: service:gluetun keeps the old namespace unless qBittorrent
   # is explicitly recreated after the Gluetun container is replaced. Compare
   # container IDs rather than image IDs so config-only recreations are covered.
-  docker compose up -d --force-recreate qbittorrent
+  docker compose up -d --force-recreate qbittorrent || update_status=$?
 fi
 
 # `up -d` starts stopped services; reapply the Minecraft schedule afterwards.
-if [[ -x /usr/local/sbin/mediaserver-minecraft-schedule ]]; then
-  /usr/local/sbin/mediaserver-minecraft-schedule
+if [[ -x "$minecraft_schedule" ]]; then
+  "$minecraft_schedule" || update_status=$?
 fi
 
 docker compose ps
+exit "$update_status"
