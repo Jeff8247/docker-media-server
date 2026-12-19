@@ -10,6 +10,8 @@ services:
     command:
       - "--entryPoints.web.address=:80"
       - "--entryPoints.websecure.address=:443"
+      - "--entryPoints.websecure.http.tls.certResolver=myresolver"
+      - "--entryPoints.websecure.http.tls.domains[0].main=*.${DOMAIN}"
       - "--certificatesresolvers.myresolver.acme.dnschallenge=true"
       - "--certificatesresolvers.myresolver.acme.dnschallenge.provider=cloudflare"
       - "--certificatesresolvers.myresolver.acme.dnschallenge.resolvers=1.1.1.1:53,8.8.8.8:53"
@@ -532,31 +534,16 @@ configs:
             entryPoints: [websecure]
             service: qbittorrent
             middlewares: [security-headers, local-access]
-            tls:
-              certResolver: myresolver
-              domains:
-                - main: "${DOMAIN}"
-                  sans: ["*.${DOMAIN}"]
           metube:
             rule: "Host(`metube.${DOMAIN}`)"
             entryPoints: [websecure]
             service: metube
             middlewares: [security-headers, local-access]
-            tls:
-              certResolver: myresolver
-              domains:
-                - main: "${DOMAIN}"
-                  sans: ["*.${DOMAIN}"]
           plex:
             rule: "Host(`plex.${DOMAIN}`)"
             entryPoints: [websecure]
             service: plex
             middlewares: [security-headers]
-            tls:
-              certResolver: myresolver
-              domains:
-                - main: "${DOMAIN}"
-                  sans: ["*.${DOMAIN}"]
         middlewares:
           tunnel-chain:
             chain:
