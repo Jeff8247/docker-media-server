@@ -1,0 +1,255 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" role="img" aria-label="Media Server Internal East-West Data, Storage and Monitoring Flows">
+  <defs>
+    <filter id="cardShadow2" x="-6%" y="-10%" width="114%" height="128%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.09"/>
+    </filter>
+    <marker id="arrPurple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#9333EA"/>
+    </marker>
+    <marker id="arrAmber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#D97706"/>
+    </marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0284C7"/>
+    </marker>
+    <marker id="arrGreen" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16A34A"/>
+    </marker>
+    <marker id="arrSlate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arrRose" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#E11D48"/>
+    </marker>
+  </defs>
+
+  <style>
+    .bg { fill: #F8FAFC; stroke: #CBD5E1; stroke-width: 1.5; }
+    .title { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; font-size: 19px; font-weight: 700; fill: #F8FAFC; }
+    .subtitle { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 500; fill: #94A3B8; }
+    .zoneTitle { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; }
+    .cardTitle { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #0F172A; }
+    .cardSub { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; font-size: 10.5px; font-weight: 500; fill: #475569; }
+    .edgeLabel { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; font-size: 10px; font-weight: 600; fill: #334155; }
+    .legendText { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 500; fill: #334155; }
+    .card { fill: #FFFFFF; stroke-width: 1.5; rx: 8; ry: 8; filter: url(#cardShadow2); }
+  </style>
+
+  <!-- Canvas -->
+  <rect x="1" y="1" width="1198" height="658" rx="12" ry="12" class="bg"/>
+
+  <!-- Header -->
+  <rect x="1" y="1" width="1198" height="58" rx="12" ry="12" fill="#0F172A"/>
+  <rect x="1" y="42" width="1198" height="17" fill="#0F172A"/>
+  <text x="24" y="27" class="title">Media Server — Internal East-West Data, Storage &amp; Monitoring Flows</text>
+  <text x="24" y="46" class="subtitle">Isolated Internal Buses (no egress)  ·  Gluetun VPN Kill-Switch Namespace  ·  RAID1 Hardlink Storage  ·  Read-Only Docker Telemetry</text>
+
+  <!-- ==================== TOP BAND: MEDIA PIPELINE ==================== -->
+  <!-- Col 1: Media Automation (*arr) -->
+  <rect x="24" y="76" width="248" height="332" rx="10" fill="#FAF5FF" stroke="#9333EA" stroke-width="1.6"/>
+  <rect x="34" y="84" width="194" height="20" rx="5" fill="#9333EA"/>
+  <text x="44" y="98" class="zoneTitle" fill="#FFFFFF">MEDIA AUTOMATION (*ARR)</text>
+
+  <rect x="38" y="114" width="220" height="64" class="card" stroke="#C084FC"/>
+  <rect x="48" y="128" width="34" height="34" rx="8" fill="#F3E8FF"/>
+  <circle cx="63" cy="143" r="6" fill="none" stroke="#9333EA" stroke-width="2.2"/>
+  <line x1="68" y1="148" x2="73" y2="153" stroke="#9333EA" stroke-width="2.2" stroke-linecap="round"/>
+  <text x="92" y="140" class="cardTitle">Prowlarr</text>
+  <text x="92" y="156" class="cardSub">:9696 · Indexer Manager</text>
+
+  <line x1="148" y1="178" x2="148" y2="212" stroke="#9333EA" stroke-width="1.8" marker-start="url(#arrPurple)" marker-end="url(#arrPurple)"/>
+  <rect x="64" y="187" width="168" height="18" rx="4" fill="#FFFFFF" stroke="#E9D5FF"/>
+  <text x="148" y="200" text-anchor="middle" class="edgeLabel" style="fill:#7E22CE;">indexer_network (internal)</text>
+
+  <rect x="38" y="216" width="220" height="68" class="card" stroke="#9333EA" stroke-width="1.8"/>
+  <rect x="48" y="232" width="34" height="34" rx="8" fill="#F3E8FF"/>
+  <rect x="56" y="241" width="18" height="14" rx="2" fill="none" stroke="#9333EA" stroke-width="2"/>
+  <line x1="61" y1="258" x2="69" y2="258" stroke="#9333EA" stroke-width="2" stroke-linecap="round"/>
+  <text x="92" y="242" class="cardTitle">Sonarr · Radarr · Lidarr</text>
+  <text x="92" y="258" class="cardSub">:8989 · :7878 · :8686</text>
+  <text x="92" y="273" class="cardSub">TV · Movies · Music</text>
+
+  <line x1="148" y1="284" x2="148" y2="318" stroke="#9333EA" stroke-width="1.8" marker-start="url(#arrPurple)" marker-end="url(#arrPurple)"/>
+  <rect x="60" y="293" width="176" height="18" rx="4" fill="#FFFFFF" stroke="#E9D5FF"/>
+  <text x="148" y="306" text-anchor="middle" class="edgeLabel" style="fill:#7E22CE;">subtitles_network (internal)</text>
+
+  <rect x="38" y="322" width="220" height="68" class="card" stroke="#C084FC"/>
+  <rect x="48" y="338" width="34" height="34" rx="8" fill="#F3E8FF"/>
+  <rect x="55" y="347" width="20" height="14" rx="2" fill="#9333EA"/>
+  <line x1="59" y1="353" x2="71" y2="353" stroke="#FFFFFF" stroke-width="1.6"/>
+  <line x1="59" y1="357" x2="67" y2="357" stroke="#FFFFFF" stroke-width="1.6"/>
+  <text x="92" y="348" class="cardTitle">Bazarr</text>
+  <text x="92" y="364" class="cardSub">:6767 · Subtitle Automation</text>
+  <text x="92" y="379" class="cardSub">Reads Sonarr &amp; Radarr</text>
+
+  <!-- Col 2: Downloads & VPN Isolation -->
+  <rect x="334" y="76" width="286" height="332" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6"/>
+  <rect x="344" y="84" width="234" height="20" rx="5" fill="#D97706"/>
+  <text x="354" y="98" class="zoneTitle" fill="#FFFFFF">DOWNLOADS · DOWNLOADS_NETWORK</text>
+
+  <!-- Shared Namespace Inner Box -->
+  <rect x="348" y="112" width="258" height="196" rx="8" fill="#FEF3C7" stroke="#B45309" stroke-width="1.8" stroke-dasharray="5 3"/>
+  <text x="360" y="129" class="zoneTitle" fill="#92400E">SHARED NAMESPACE (service:gluetun)</text>
+
+  <rect x="360" y="138" width="234" height="62" class="card" stroke="#F59E0B"/>
+  <rect x="370" y="151" width="34" height="34" rx="8" fill="#FEF3C7"/>
+  <path d="M387 159l8 3.5v5.5c0 4.8-3.3 9-8 10.5-4.7-1.5-8-5.7-8-10.5v-5.5l8-3.5z" fill="#D97706"/>
+  <text x="414" y="163" class="cardTitle">Gluetun (Kill-Switch)</text>
+  <text x="414" y="179" class="cardSub">OpenVPN + PIA Port Forward</text>
+  <text x="414" y="193" class="cardSub">24h PIA server list refresh</text>
+
+  <line x1="477" y1="200" x2="477" y2="232" stroke="#B45309" stroke-width="1.6" stroke-dasharray="3 3" marker-end="url(#arrAmber)"/>
+  <rect x="387" y="207" width="180" height="18" rx="4" fill="#FFFBEB" stroke="#FCD34D"/>
+  <text x="477" y="220" text-anchor="middle" class="edgeLabel" style="fill:#92400E;">loopback 127.0.0.1:8080 hook</text>
+
+  <rect x="360" y="236" width="234" height="60" class="card" stroke="#F59E0B"/>
+  <rect x="370" y="249" width="34" height="34" rx="8" fill="#FEF3C7"/>
+  <path d="M387 257v13m-5-4l5 5 5-5" fill="none" stroke="#D97706" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="414" y="261" class="cardTitle">qBittorrent</text>
+  <text x="414" y="277" class="cardSub">gluetun:8080 · All traffic via VPN</text>
+
+  <!-- MeTube -->
+  <rect x="348" y="322" width="258" height="68" class="card" stroke="#F59E0B"/>
+  <rect x="358" y="338" width="34" height="34" rx="8" fill="#FEF3C7"/>
+  <path d="M371 348l10 7-10 7z" fill="#D97706"/>
+  <text x="402" y="348" class="cardTitle">MeTube (yt-dlp)</text>
+  <text x="402" y="364" class="cardSub">:8081 · Direct egress (no VPN)</text>
+  <text x="402" y="379" class="cardSub">Writes /Audio/YouTube</text>
+
+  <!-- Col 3: External Egress -->
+  <rect x="664" y="76" width="184" height="332" rx="10" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.5"/>
+  <rect x="674" y="84" width="136" height="20" rx="5" fill="#0284C7"/>
+  <text x="684" y="98" class="zoneTitle" fill="#FFFFFF">EXTERNAL EGRESS</text>
+
+  <rect x="678" y="138" width="156" height="62" class="card" stroke="#38BDF8"/>
+  <text x="692" y="164" class="cardTitle">PIA VPN</text>
+  <text x="692" y="180" class="cardSub">OpenVPN + Port Fwd</text>
+
+  <rect x="678" y="322" width="156" height="68" class="card" stroke="#38BDF8"/>
+  <text x="692" y="348" class="cardTitle">YouTube</text>
+  <text x="692" y="364" class="cardSub">Direct HTTPS egress</text>
+  <text x="692" y="379" class="cardSub">(blocks VPN IPs)</text>
+
+  <!-- Col 4: Storage & Streaming -->
+  <rect x="892" y="76" width="284" height="332" rx="10" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.6"/>
+  <rect x="902" y="84" width="188" height="20" rx="5" fill="#16A34A"/>
+  <text x="912" y="98" class="zoneTitle" fill="#FFFFFF">STORAGE &amp; STREAMING</text>
+
+  <!-- RAID1 Storage -->
+  <rect x="906" y="114" width="256" height="72" class="card" stroke="#64748B" stroke-width="1.8"/>
+  <rect x="916" y="130" width="34" height="34" rx="8" fill="#F1F5F9"/>
+  <ellipse cx="933" cy="141" rx="9" ry="3.5" fill="none" stroke="#475569" stroke-width="1.8"/>
+  <path d="M924 141v12c0 2 4 3.5 9 3.5s9-1.5 9-3.5v-12" fill="none" stroke="#475569" stroke-width="1.8"/>
+  <text x="960" y="140" class="cardTitle">RAID1 /mnt/media/plex</text>
+  <text x="960" y="156" class="cardSub">/data · Hardlinks &amp; atomic moves</text>
+  <text x="960" y="171" class="cardSub">RW: *arr/qBT/MeTube · RO: Plex</text>
+
+  <line x1="1034" y1="186" x2="1034" y2="218" stroke="#475569" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrSlate)"/>
+  <rect x="974" y="193" width="120" height="18" rx="4" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="1034" y="206" text-anchor="middle" class="edgeLabel">/data :ro mount</text>
+
+  <!-- Plex -->
+  <rect x="906" y="222" width="256" height="68" class="card" stroke="#16A34A" stroke-width="1.8"/>
+  <rect x="916" y="238" width="34" height="34" rx="8" fill="#DCFCE7"/>
+  <path d="M928 248l12 7-12 7z" fill="#16A34A"/>
+  <text x="960" y="248" class="cardTitle">Plex Media Server</text>
+  <text x="960" y="264" class="cardSub">:32400 · Intel QuickSync iGPU</text>
+  <text x="960" y="279" class="cardSub">2 GB RAM tmpfs /transcode</text>
+
+  <line x1="1034" y1="322" x2="1034" y2="294" stroke="#16A34A" stroke-width="1.8" marker-end="url(#arrGreen)"/>
+  <rect x="928" y="299" width="212" height="18" rx="4" fill="#FFFFFF" stroke="#BBF7D0"/>
+  <text x="1034" y="312" text-anchor="middle" class="edgeLabel" style="fill:#15803D;">plex_monitoring_network (internal)</text>
+
+  <!-- Tautulli -->
+  <rect x="906" y="324" width="256" height="66" class="card" stroke="#4ADE80"/>
+  <rect x="916" y="340" width="34" height="34" rx="8" fill="#DCFCE7"/>
+  <rect x="924" y="357" width="4" height="9" fill="#16A34A"/>
+  <rect x="931" y="351" width="4" height="15" fill="#16A34A"/>
+  <rect x="938" y="346" width="4" height="20" fill="#16A34A"/>
+  <text x="960" y="350" class="cardTitle">Tautulli</text>
+  <text x="960" y="366" class="cardSub">:8181 · Plex Analytics &amp; History</text>
+
+  <!-- Top Band Connectors -->
+  <!-- *arr -> qBittorrent -->
+  <path d="M 258 250 L 356 250" fill="none" stroke="#D97706" stroke-width="2" marker-end="url(#arrAmber)"/>
+  <rect x="266" y="232" width="80" height="16" rx="4" fill="#F8FAFC"/>
+  <text x="306" y="244" text-anchor="middle" class="edgeLabel" style="fill:#B45309;">gluetun:8080</text>
+
+  <!-- Gluetun <-> PIA -->
+  <line x1="598" y1="169" x2="674" y2="169" stroke="#0284C7" stroke-width="2" marker-start="url(#arrBlue)" marker-end="url(#arrBlue)"/>
+  <rect x="610" y="150" width="52" height="16" rx="4" fill="#F8FAFC"/>
+  <text x="636" y="162" text-anchor="middle" class="edgeLabel" style="fill:#0369A1;">VPN</text>
+
+  <!-- MeTube -> YouTube -->
+  <line x1="606" y1="356" x2="674" y2="356" stroke="#0284C7" stroke-width="2" marker-end="url(#arrBlue)"/>
+  <rect x="612" y="337" width="52" height="16" rx="4" fill="#F8FAFC"/>
+  <text x="638" y="349" text-anchor="middle" class="edgeLabel" style="fill:#0369A1;">HTTPS</text>
+
+  <!-- Downloads/Automation -> RAID1 & Plex -->
+  <path d="M 594 266 L 642 266 L 642 266 L 868 266 L 868 150 L 902 150" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrSlate)"/>
+  <rect x="706" y="256" width="136" height="18" rx="4" fill="#F8FAFC"/>
+  <text x="774" y="269" text-anchor="middle" class="edgeLabel">RW /data (qBT, *arr, MeTube)</text>
+
+  <path d="M 868 256 L 902 256" fill="none" stroke="#16A34A" stroke-width="1.8" marker-end="url(#arrGreen)"/>
+
+  <!-- ==================== BOTTOM BAND: MONITORING ==================== -->
+  <rect x="24" y="428" width="1152" height="160" rx="10" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.6"/>
+  <rect x="34" y="436" width="388" height="20" rx="5" fill="#E11D48"/>
+  <text x="44" y="450" class="zoneTitle" fill="#FFFFFF">LEAST-PRIVILEGE HOST &amp; CONTAINER MONITORING CHAIN</text>
+
+  <!-- Stage 1: docker.sock -->
+  <rect x="38" y="476" width="176" height="90" class="card" stroke="#DC2626" stroke-dasharray="4 3"/>
+  <text x="52" y="502" class="cardTitle">Host Docker Socket</text>
+  <text x="52" y="520" class="cardSub">/var/run/docker.sock</text>
+  <text x="52" y="536" class="cardSub" style="fill:#B91C1C;">Mounted :ro ONLY</text>
+  <text x="52" y="552" class="cardSub" style="fill:#B91C1C;">by socket-proxy</text>
+
+  <!-- Stage 2: docker-socket-proxy -->
+  <rect x="256" y="476" width="218" height="90" class="card" stroke="#E11D48"/>
+  <text x="270" y="502" class="cardTitle">docker-socket-proxy</text>
+  <text x="270" y="520" class="cardSub">127.0.0.1:2375 (loopback)</text>
+  <text x="270" y="536" class="cardSub">CONTAINERS=1 · INFO=1 · POST=0</text>
+  <text x="270" y="552" class="cardSub">read_only · no-new-privileges</text>
+
+  <!-- Stage 3: beszel-agent -->
+  <rect x="518" y="476" width="212" height="90" class="card" stroke="#FB7185"/>
+  <text x="532" y="502" class="cardTitle">beszel-agent</text>
+  <text x="532" y="520" class="cardSub">network_mode: host</text>
+  <text x="532" y="536" class="cardSub">Host CPU, RAM, Disk, Temp</text>
+  <text x="532" y="552" class="cardSub">DOCKER_HOST=127.0.0.1:2375</text>
+
+  <!-- Stage 4: beszel.sock -->
+  <rect x="774" y="486" width="154" height="70" rx="8" fill="#FFFFFF" stroke="#64748B" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <text x="851" y="512" text-anchor="middle" class="cardTitle" style="font-size:12px;">Unix Socket</text>
+  <text x="851" y="528" text-anchor="middle" class="cardSub">beszel.sock</text>
+  <text x="851" y="544" text-anchor="middle" class="cardSub">No agent TCP port</text>
+
+  <!-- Stage 5: Beszel Hub -->
+  <rect x="970" y="476" width="192" height="90" class="card" stroke="#E11D48" stroke-width="1.8"/>
+  <text x="984" y="502" class="cardTitle">Beszel Hub</text>
+  <text x="984" y="520" class="cardSub">:8090 · beszel_network</text>
+  <text x="984" y="536" class="cardSub">Historical charts &amp; alerts</text>
+  <text x="984" y="552" class="cardSub" style="fill:#BE123C;">Cloudflare Access only</text>
+
+  <!-- Monitoring Connectors -->
+  <line x1="214" y1="521" x2="252" y2="521" stroke="#E11D48" stroke-width="2" marker-end="url(#arrRose)"/>
+  <line x1="474" y1="521" x2="514" y2="521" stroke="#E11D48" stroke-width="2" marker-end="url(#arrRose)"/>
+  <line x1="734" y1="521" x2="770" y2="521" stroke="#475569" stroke-width="2" marker-start="url(#arrSlate)" marker-end="url(#arrSlate)"/>
+  <line x1="932" y1="521" x2="966" y2="521" stroke="#475569" stroke-width="2" marker-start="url(#arrSlate)" marker-end="url(#arrSlate)"/>
+
+  <!-- ==================== LEGEND BAR ==================== -->
+  <rect x="24" y="604" width="1152" height="40" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="42" y="628" class="zoneTitle" fill="#334155">LEGEND:</text>
+
+  <rect x="112" y="617" width="24" height="14" rx="3" fill="#FAF5FF" stroke="#9333EA" stroke-width="1.6"/>
+  <text x="144" y="628" class="legendText">Service Zone</text>
+
+  <rect x="246" y="617" width="24" height="14" rx="3" fill="#FEF3C7" stroke="#B45309" stroke-width="1.6" stroke-dasharray="4 2"/>
+  <text x="278" y="628" class="legendText">Shared Namespace / Socket Boundary</text>
+
+  <line x1="514" y1="624" x2="550" y2="624" stroke="#9333EA" stroke-width="2" marker-end="url(#arrPurple)"/>
+  <text x="560" y="628" class="legendText">East-West Data / API Flow</text>
+
+  <line x1="740" y1="624" x2="776" y2="624" stroke="#475569" stroke-width="1.8" stroke-dasharray="3 3" marker-end="url(#arrSlate)"/>
+  <text x="786" y="628" class="legendText">Read-Only Mount / Loopback Hook</text>
+</svg>

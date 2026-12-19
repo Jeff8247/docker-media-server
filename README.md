@@ -24,149 +24,13 @@ The stack isolates every service onto minimal, purpose-specific Docker bridge ne
 
 ### Ingress, exposure & security boundaries
 
-```mermaid
-%%{init: {'flowchart': {'nodeSpacing': 22, 'rankSpacing': 42, 'curve': 'linear'}}}%%
-flowchart LR
-    subgraph ExtZone["☁️ Internet & External"]
-        CF["☁️ Cloudflare Access · OTP / JWT"]:::cloud
-        WAN["🌐 Remote WAN Clients"]:::cloud
-    end
-
-    subgraph LanZone["🏠 Trusted LAN & VPN Clients"]
-        LAN["💻 Household LAN · LOCAL_SUBNET"]:::lan
-        WGC["📱 WireGuard Peers"]:::lan
-    end
-
-    subgraph EdgeZone["🛡️ Edge · edge_network (172.30.0.0/24)"]
-        CFD["🚇 cloudflared · 172.30.0.2"]:::edge
-        TRK["🔀 Traefik v3.7 · 172.30.0.3 · :80 / LAN_IP:443"]:::edge
-    end
-
-    subgraph TunnelApps["🔒 Tunneled Admin UIs · :80 + tunnel-only"]
-        TRK_UI["⚙️ Traefik Dashboard · api@internal"]:::edge
-        ARR_UI["📦 *arr UIs · Prowlarr / Sonarr / Radarr / Lidarr / Bazarr"]:::arr
-        OPS_UI["📊 Ops UIs · Tautulli :8181 / Beszel :8090 / wg-easy :51821"]:::monitor
-    end
-
-    subgraph LanApps["🏡 LAN-Only HTTPS · :443 + local-access"]
-        QBT_UI["⬇️ qBittorrent · gluetun:8080"]:::vpn
-        MTB_UI["▶️ MeTube · metube:8081"]:::vpn
-        PLX_UI["🎬 Plex Local · plex:32400"]:::media
-    end
-
-    subgraph DirectApps["🚪 Direct Host Ports"]
-        PLX_W["🎬 Plex Direct · 0.0.0.0:32400/tcp"]:::media
-        WGE_W["🔑 WireGuard · 0.0.0.0:51820/udp"]:::security
-        MC_L["🎮 Minecraft · LAN_IP:25565 & :25566 (09:00-19:00)"]:::game
-    end
-
-    CF <-->|"Outbound Tunnel"| CFD
-    CFD -->|"HTTP :80 · 172.30.0.2/32"| TRK
-    LAN -->|"HTTPS :443 · ACME TLS"| TRK
-    WGC -. "WireGuard VPN" .-> LAN
-
-    TRK --> TRK_UI
-    TRK --> ARR_UI
-    TRK --> OPS_UI
-    TRK --> QBT_UI
-    TRK --> MTB_UI
-    TRK --> PLX_UI
-
-    WAN -->|"TCP 32400"| PLX_W
-    WAN -->|"UDP 51820"| WGE_W
-    LAN -->|"TCP 25565 / 25566"| MC_L
-
-    classDef cloud fill:#E0F2FE,stroke:#0284C7,stroke-width:2px,color:#0C4A6E
-    classDef lan fill:#CCFBF1,stroke:#0D9488,stroke-width:2px,color:#134E4A
-    classDef edge fill:#E0E7FF,stroke:#4F46E5,stroke-width:2px,color:#1E1B4B
-    classDef vpn fill:#FEF3C7,stroke:#D97706,stroke-width:2px,color:#78350F
-    classDef arr fill:#F3E8FF,stroke:#9333EA,stroke-width:2px,color:#581C87
-    classDef media fill:#DCFCE7,stroke:#16A34A,stroke-width:2px,color:#14532D
-    classDef monitor fill:#FFE4E6,stroke:#E11D48,stroke-width:2px,color:#881337
-    classDef game fill:#D1FAE5,stroke:#059669,stroke-width:2px,color:#064E3B
-    classDef security fill:#FEE2E2,stroke:#DC2626,stroke-width:2px,color:#7F1D1D
-
-    style ExtZone fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E
-    style LanZone fill:#F0FDFA,stroke:#0D9488,stroke-width:1.5px,color:#134E4A
-    style EdgeZone fill:#EEF2FF,stroke:#4F46E5,stroke-width:2px,color:#1E1B4B
-    style TunnelApps fill:#FAF5FF,stroke:#9333EA,stroke-width:1.5px,stroke-dasharray:5 3,color:#581C87
-    style LanApps fill:#FFFBEB,stroke:#D97706,stroke-width:1.5px,stroke-dasharray:5 3,color:#78350F
-    style DirectApps fill:#F0FDF4,stroke:#16A34A,stroke-width:1.5px,color:#14532D
-```
+![Media Server Ingress, Exposure and Security Boundaries](docs/network-ingress.svg)
 
 ### Internal east-west data, monitoring & storage flows
 
-```mermaid
-%%{init: {'flowchart': {'nodeSpacing': 22, 'rankSpacing': 42, 'curve': 'linear'}}}%%
-flowchart LR
-    subgraph AutoZone["📦 Media Automation (*arr)"]
-        PRW["🔍 Prowlarr :9696"]:::arr
-        ARR["📺 Sonarr · 🎬 Radarr · 🎵 Lidarr"]:::arr
-        BZR["💬 Bazarr :6767"]:::arr
-    end
+![Media Server Internal East-West Data, Storage and Monitoring Flows](docs/network-internal.svg)
 
-    subgraph DlZone["⬇️ Downloads · downloads_network"]
-        subgraph VpnNs["🔒 Shared Namespace (service:gluetun)"]
-            GLU["🛡️ Gluetun · OpenVPN + Port Forward"]:::vpn
-            QBT["🧲 qBittorrent :8080"]:::vpn
-        end
-        MTB["▶️ MeTube :8081 · Direct Egress"]:::vpn
-    end
-
-    subgraph EgressZone["🌐 Egress Targets"]
-        PIA["🔐 PIA VPN"]:::cloud
-        YT["📺 YouTube"]:::cloud
-    end
-
-    subgraph MediaZone["🎬 Storage & Streaming"]
-        RAID[("💾 RAID1 /mnt/media/plex -> /data")]:::storage
-        PLX["🎬 Plex :32400 · iGPU + 2GB tmpfs"]:::media
-        TAT["📈 Tautulli :8181"]:::media
-    end
-
-    subgraph MonZone["📊 Least-Privilege Monitoring"]
-        DSOCK[("🐳 /var/run/docker.sock :ro")]:::security
-        DSP["🧱 docker-socket-proxy · 127.0.0.1:2375"]:::security
-        BSZA["📡 beszel-agent · network_mode: host"]:::monitor
-        USOCK[("🔌 beszel.sock")]:::storage
-        BSZ["📊 Beszel Hub :8090"]:::monitor
-    end
-
-    PRW <-->|"indexer_network (internal)"| ARR
-    BZR <-->|"subtitles_network (internal)"| ARR
-    ARR -->|"downloads_network"| QBT
-    GLU -. "loopback :8080 hook" .-> QBT
-    GLU <-->|"OpenVPN"| PIA
-    MTB -->|"Direct HTTPS"| YT
-
-    QBT -->|"RW /data"| RAID
-    MTB -->|"RW /downloads"| RAID
-    ARR -->|"RW /data"| RAID
-    BZR -->|"RW /data"| RAID
-    RAID -. "RO /data" .-> PLX
-    ARR -->|"plex_network"| PLX
-    TAT -->|"plex_monitoring_network (internal)"| PLX
-
-    DSOCK -->|"RO mount"| DSP
-    DSP -->|"GET CONTAINERS/INFO"| BSZA
-    BSZA <--> USOCK
-    USOCK <--> BSZ
-
-    classDef cloud fill:#E0F2FE,stroke:#0284C7,stroke-width:2px,color:#0C4A6E
-    classDef vpn fill:#FEF3C7,stroke:#D97706,stroke-width:2px,color:#78350F
-    classDef arr fill:#F3E8FF,stroke:#9333EA,stroke-width:2px,color:#581C87
-    classDef media fill:#DCFCE7,stroke:#16A34A,stroke-width:2px,color:#14532D
-    classDef monitor fill:#FFE4E6,stroke:#E11D48,stroke-width:2px,color:#881337
-    classDef storage fill:#F1F5F9,stroke:#475569,stroke-width:2px,color:#0F172A
-    classDef security fill:#FEE2E2,stroke:#DC2626,stroke-width:2px,color:#7F1D1D
-
-    style AutoZone fill:#FAF5FF,stroke:#9333EA,stroke-width:1.5px,color:#581C87
-    style DlZone fill:#FFFBEB,stroke:#D97706,stroke-width:1.5px,color:#78350F
-    style VpnNs fill:#FEF3C7,stroke:#B45309,stroke-width:2px,stroke-dasharray:5 3,color:#78350F
-    style EgressZone fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E
-    style MediaZone fill:#F0FDF4,stroke:#16A34A,stroke-width:1.5px,color:#14532D
-    style MonZone fill:#FFF1F2,stroke:#E11D48,stroke-width:1.5px,color:#881337
-```
+> **Diagram legend:** Solid zone borders represent Docker bridge networks; dashed borders denote middleware-restricted, shared-namespace, or Unix-socket boundaries; dotted connectors indicate read-only mounts, ACME control traffic, or loopback hooks.
 
 ### How traffic flows through the stack
 
@@ -195,7 +59,8 @@ flowchart LR
    - `mediaserver-minecraft.timer` (09:00 / 19:00 daily + 3 min after boot) runs `scripts/minecraft-schedule.sh` to keep both Minecraft servers running only during the daily play window.
    - `mediaserver-traefik.logrotate` rotates `/opt/docker/traefik/logs/access.log` daily with 14 days of compressed retention.
 
-### Docker network segmentation
+<details>
+<summary><strong>Docker network segmentation (14 networks)</strong></summary>
 
 | Network | Type / Flags | Attached containers | Purpose |
 |---|---|---|---|
@@ -214,7 +79,10 @@ flowchart LR
 | `minecraft_survival_network` | bridge | `minecraft-survival` | Isolates Survival server from all other containers |
 | `minecraft_creative_network` | bridge | `minecraft-creative` | Isolates Creative server from all other containers |
 
-### Host ports, namespaces & local sockets
+</details>
+
+<details>
+<summary><strong>Host ports, namespaces &amp; local sockets</strong></summary>
 
 | Binding / Mode | Target | Scope | Purpose |
 |---|---|---|---|
@@ -228,7 +96,10 @@ flowchart LR
 | `network_mode: service:gluetun` | `qbittorrent` | Shared namespace | Forces all qBittorrent traffic through Gluetun's PIA VPN |
 | `network_mode: host` | `beszel-agent` | Host namespace | Enables host-level hardware, disk, and interface telemetry |
 
-### Traefik routes & middlewares
+</details>
+
+<details>
+<summary><strong>Traefik routes &amp; middlewares (12 routers)</strong></summary>
 
 | Hostname | Entrypoint | Middlewares | Backend | Access path |
 |---|---|---|---|---|
@@ -244,6 +115,8 @@ flowchart LR
 | `qbittorrent.${DOMAIN}` | `websecure` (`:443`, TLS) | `security-headers`, `local-access` | `http://gluetun:8080` | LAN / WireGuard HTTPS |
 | `metube.${DOMAIN}` | `websecure` (`:443`, TLS) | `security-headers`, `local-access` | `http://metube:8081` | LAN / WireGuard HTTPS |
 | `plex.${DOMAIN}` | `websecure` (`:443`, TLS) | `security-headers` | `http://plex:32400` | LAN / WireGuard HTTPS |
+
+</details>
 
 ## Important security boundaries
 

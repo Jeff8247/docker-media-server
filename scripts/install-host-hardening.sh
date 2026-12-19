@@ -11,8 +11,11 @@ readonly project_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 install -d -m 0700 /opt/docker/wg-easy-v15
 
 # Remove access for other host users without changing owners or owner execute bits.
+# Leave /opt/docker/beszel/socket untouched so hub and agent can share beszel.sock.
 for path in \
   /opt/docker/bazarr \
+  /opt/docker/beszel/agent \
+  /opt/docker/beszel/data \
   /opt/docker/lidarr \
   /opt/docker/metube \
   /opt/docker/prowlarr \

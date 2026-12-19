@@ -231,7 +231,7 @@ Plex `devices` mapping before deployment and accept software transcoding.
 For a new installation without restored application state:
 
 ```bash
-sudo mkdir -p /opt/docker/{traefik/letsencrypt,traefik/logs,gluetun,plex,tautulli,qbittorrent,metube,prowlarr,sonarr,radarr,lidarr,bazarr,minecraft-survival,minecraft-creative,wg-easy-v15}
+sudo mkdir -p /opt/docker/{traefik/letsencrypt,traefik/logs,gluetun,plex,tautulli,beszel/data,beszel/agent,beszel/socket,qbittorrent,metube,prowlarr,sonarr,radarr,lidarr,bazarr,minecraft-survival,minecraft-creative,wg-easy-v15}
 sudo chown -R 1000:1000 /opt/docker/traefik /opt/docker/plex /opt/docker/tautulli /opt/docker/qbittorrent /opt/docker/metube /opt/docker/prowlarr /opt/docker/sonarr /opt/docker/radarr /opt/docker/lidarr /opt/docker/bazarr /opt/docker/minecraft-survival /opt/docker/minecraft-creative
 sudo chmod 700 /opt/docker/wg-easy-v15
 ```
@@ -260,6 +260,7 @@ Create Cloudflare Tunnel hostnames pointing to `http://traefik:80` for:
 |---|
 | `traefik.${DOMAIN}` |
 | `tautulli.${DOMAIN}` |
+| `beszel.${DOMAIN}` |
 | `sonarr.${DOMAIN}` |
 | `radarr.${DOMAIN}` |
 | `lidarr.${DOMAIN}` |
