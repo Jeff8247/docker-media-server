@@ -112,8 +112,8 @@
   <rect x="348" y="322" width="258" height="68" class="card" stroke="#F59E0B"/>
   <rect x="358" y="338" width="34" height="34" rx="8" fill="#FEF3C7"/>
   <path d="M371 348l10 7-10 7z" fill="#D97706"/>
-  <text x="402" y="348" class="cardTitle">MeTube (yt-dlp)</text>
-  <text x="402" y="364" class="cardSub">:8081 · Direct egress (no VPN)</text>
+  <text x="402" y="348" class="cardTitle">MeTube (metube_network)</text>
+  <text x="402" y="364" class="cardSub">:8081 · Isolated, direct egress</text>
   <text x="402" y="379" class="cardSub">Writes /Audio/YouTube</text>
 
   <!-- Col 3: External Egress -->

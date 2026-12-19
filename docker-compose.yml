@@ -36,6 +36,7 @@ services:
       edge_network:
         ipv4_address: 172.30.0.3
       downloads_network:
+      metube_network:
       prowlarr_network:
       bazarr_network:
       plex_network:
@@ -147,7 +148,7 @@ services:
     volumes:
       - /opt/docker/metube:/config
       - ${ROOT_MEDIA_DIR}/Audio/YouTube:/downloads
-    networks: [downloads_network]
+    networks: [metube_network]
     restart: unless-stopped
     logging: *default-logging
     healthcheck:
@@ -531,19 +532,31 @@ configs:
             entryPoints: [websecure]
             service: qbittorrent
             middlewares: [security-headers, local-access]
-            tls: {certResolver: myresolver}
+            tls:
+              certResolver: myresolver
+              domains:
+                - main: "${DOMAIN}"
+                  sans: ["*.${DOMAIN}"]
           metube:
             rule: "Host(`metube.${DOMAIN}`)"
             entryPoints: [websecure]
             service: metube
             middlewares: [security-headers, local-access]
-            tls: {certResolver: myresolver}
+            tls:
+              certResolver: myresolver
+              domains:
+                - main: "${DOMAIN}"
+                  sans: ["*.${DOMAIN}"]
           plex:
             rule: "Host(`plex.${DOMAIN}`)"
             entryPoints: [websecure]
             service: plex
             middlewares: [security-headers]
-            tls: {certResolver: myresolver}
+            tls:
+              certResolver: myresolver
+              domains:
+                - main: "${DOMAIN}"
+                  sans: ["*.${DOMAIN}"]
         middlewares:
           tunnel-chain:
             chain:
@@ -583,6 +596,7 @@ networks:
     ipam:
       config: [{subnet: 172.30.0.0/24}]
   downloads_network: {driver: bridge}
+  metube_network: {driver: bridge}
   prowlarr_network: {driver: bridge}
   indexer_network: {driver: bridge, internal: true}
   bazarr_network: {driver: bridge}

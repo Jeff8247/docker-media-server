@@ -40,7 +40,7 @@ The stack isolates every service onto minimal, purpose-specific Docker bridge ne
    - Traefik's `web` entrypoint (`:80`, not published on the host) applies the `tunnel-chain` middleware (`security-headers` + `tunnel-only` IP allowlist for `172.30.0.2/32`) and proxies to the target container over its dedicated bridge network.
 2. **LAN-only HTTPS applications (`LAN_IP:443`)**
    - Local DNS resolves `qbittorrent.${DOMAIN}`, `metube.${DOMAIN}`, and `plex.${DOMAIN}` directly to `LAN_IP`.
-   - Traefik's `websecure` entrypoint terminates TLS using certificates obtained via Cloudflare ACME DNS-01 (`myresolver`), applies `security-headers`, and restricts qBittorrent and MeTube to `LOCAL_SUBNET` via the `local-access` middleware.
+   - Traefik's `websecure` entrypoint terminates TLS using a shared wildcard certificate (`*.${DOMAIN}`) obtained via Cloudflare ACME DNS-01 (`myresolver`) so internal subdomain names are not published in future Certificate Transparency logs, applies `security-headers`, and restricts qBittorrent and MeTube to `LOCAL_SUBNET` via the `local-access` middleware.
 3. **Direct WAN ingress & remote LAN access**
    - **Plex (`0.0.0.0:32400/tcp`)**: Directly port-forwarded on the router and advertises `https://${SERVER_IP}:32400` for remote streaming, using Intel QuickSync (`/dev/dri/renderD128`) and a 2 GB RAM `tmpfs` at `/transcode`.
    - **WireGuard (`0.0.0.0:51820/udp`)**: Directly port-forwarded to `wg-easy`, allowing authenticated mobile/remote peers onto the LAN to reach LAN-only services such as `minecraft-survival` (`LAN_IP:25565`) and `minecraft-creative` (`LAN_IP:25566`).
@@ -48,7 +48,7 @@ The stack isolates every service onto minimal, purpose-specific Docker bridge ne
    - **Indexers -> Managers**: `prowlarr` syncs indexers to `sonarr`, `radarr`, and `lidarr` over the internet-isolated `indexer_network`.
    - **Managers -> Downloaders**: `sonarr`, `radarr`, and `lidarr` submit torrents to qBittorrent via `http://gluetun:8080` on `downloads_network`.
    - **VPN kill-switch & port forwarding**: `qbittorrent` runs with `network_mode: service:gluetun`, sharing Gluetun's OpenVPN tunnel and firewall. When PIA assigns a forwarded port, Gluetun's `VPN_PORT_FORWARDING_UP_COMMAND` updates qBittorrent over shared loopback (`127.0.0.1:8080`, permitted by `scripts/qbittorrent-init.sh`); if the tunnel drops, the down hook resets qBittorrent's interface to `lo` and port `0`.
-   - **Direct YouTube downloads**: `metube` sits on `downloads_network` with direct internet egress (bypassing Gluetun, since YouTube blocks VPN exit IPs) and writes to `/mnt/media/plex/Audio/YouTube`.
+   - **Direct YouTube downloads**: `metube` is isolated on its own `metube_network` with direct internet egress (bypassing Gluetun, since YouTube blocks VPN exit IPs) and writes to `/mnt/media/plex/Audio/YouTube`, preventing any lateral reach into `*arr` or qBittorrent.
    - **Import, subtitles & playback**: Completed downloads are hardlinked/moved on `/data` (`/mnt/media/plex`), `bazarr` fetches subtitles using Sonarr/Radarr over the internal `subtitles_network`, the `*arr` apps notify `plex` over `plex_network`, and `tautulli` polls `plex` over the internal `plex_monitoring_network`.
 5. **Host & container monitoring (least-privilege Docker API)**
    - `docker-socket-proxy` is the sole container mounting `/var/run/docker.sock:ro`. It sits alone on `beszel_proxy_network` with `read_only: true`, `no-new-privileges`, and `POST=0` (allowing only `CONTAINERS` and `INFO` GET requests), bound strictly to `127.0.0.1:2375`.
@@ -60,12 +60,13 @@ The stack isolates every service onto minimal, purpose-specific Docker bridge ne
    - `mediaserver-traefik.logrotate` rotates `/opt/docker/traefik/logs/access.log` daily with 14 days of compressed retention.
 
 <details>
-<summary><strong>Docker network segmentation (14 networks)</strong></summary>
+<summary><strong>Docker network segmentation (15 networks)</strong></summary>
 
 | Network | Type / Flags | Attached containers | Purpose |
 |---|---|---|---|
 | `edge_network` | bridge (`172.30.0.0/24`) | `cloudflared` (`.2`), `traefik` (`.3`) | Fixed-IP Cloudflare Tunnel ingress to Traefik `:80` |
-| `downloads_network` | bridge | `traefik`, `gluetun` (+ `qbittorrent`), `metube`, `sonarr`, `radarr`, `lidarr` | Reverse proxy and `*arr` access to download clients |
+| `downloads_network` | bridge | `traefik`, `gluetun` (+ `qbittorrent`), `sonarr`, `radarr`, `lidarr` | Reverse proxy and `*arr` access to qBittorrent |
+| `metube_network` | bridge | `traefik`, `metube` | Isolates MeTube (`yt-dlp`) from `*arr` and qBittorrent |
 | `prowlarr_network` | bridge | `traefik`, `prowlarr` | Reverse proxy access to Prowlarr UI |
 | `indexer_network` | bridge (`internal: true`) | `prowlarr`, `sonarr`, `radarr`, `lidarr` | Private east-west indexer sync (no internet egress) |
 | `bazarr_network` | bridge | `traefik`, `bazarr` | Reverse proxy access to Bazarr UI |
@@ -112,9 +113,9 @@ The stack isolates every service onto minimal, purpose-specific Docker bridge ne
 | `radarr.${DOMAIN}` | `web` (`:80`) | `tunnel-chain` | `http://radarr:7878` | Cloudflare Tunnel + Access |
 | `lidarr.${DOMAIN}` | `web` (`:80`) | `tunnel-chain` | `http://lidarr:8686` | Cloudflare Tunnel + Access |
 | `bazarr.${DOMAIN}` | `web` (`:80`) | `tunnel-chain` | `http://bazarr:6767` | Cloudflare Tunnel + Access |
-| `qbittorrent.${DOMAIN}` | `websecure` (`:443`, TLS) | `security-headers`, `local-access` | `http://gluetun:8080` | LAN / WireGuard HTTPS |
-| `metube.${DOMAIN}` | `websecure` (`:443`, TLS) | `security-headers`, `local-access` | `http://metube:8081` | LAN / WireGuard HTTPS |
-| `plex.${DOMAIN}` | `websecure` (`:443`, TLS) | `security-headers` | `http://plex:32400` | LAN / WireGuard HTTPS |
+| `qbittorrent.${DOMAIN}` | `websecure` (`:443`, wildcard TLS) | `security-headers`, `local-access` | `http://gluetun:8080` | LAN / WireGuard HTTPS |
+| `metube.${DOMAIN}` | `websecure` (`:443`, wildcard TLS) | `security-headers`, `local-access` | `http://metube:8081` | LAN / WireGuard HTTPS |
+| `plex.${DOMAIN}` | `websecure` (`:443`, wildcard TLS) | `security-headers` | `http://plex:32400` | LAN / WireGuard HTTPS |
 
 </details>
 
